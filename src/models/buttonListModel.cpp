@@ -748,7 +748,7 @@ bool ActivityHardButtonModel::addButton(int row)
 
   auto devices = getAvailableDevices();
   if (devices.empty()) {
-    tr("You need to create a device first!");
+    emit writeMsg(tr("You need to create a device first!"));
     return false;
   }
   try {
@@ -1059,7 +1059,7 @@ bool ActivitySoftButtonModel::addButton(int row)
 
   auto devices = getAvailableDevices();
   if (devices.empty()) {
-    tr("You need to create a device first!");
+    emit writeMsg(tr("You need to create a device first!"));
     return false;
   }
   try {
