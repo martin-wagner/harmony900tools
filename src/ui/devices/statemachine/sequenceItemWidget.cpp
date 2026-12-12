@@ -78,7 +78,7 @@ SequenceItem SequenceItemWidget::getSequenceItem() const
   switch (opcode.getValue()) {
     case Operation::SendCommand:
       ret.cmd.set(cmdCombo->currentText().toStdString()).setIncluded(Used::YES);
-      ret.mod.set(Enum<Modifier>(cmdCombo->currentText())).setIncluded(
+      ret.mod.set(Enum<Modifier>(modCombo->currentText())).setIncluded(
           Used::YES);
       break;
     case Operation::SetValue:
