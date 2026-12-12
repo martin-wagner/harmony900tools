@@ -565,9 +565,9 @@ void ConcordConnection::createActions()
   connect(buttonSetTime, &QPushButton::clicked, this,
       &ConcordConnection::onSetTime);
   connect(buttonReadConfigFromRemote, &QPushButton::clicked, this,
-      &ConcordConnection::onBackupConfig);
+      &ConcordConnection::onReadConfig);
   connect(buttonWriteConfigToRemote, &QPushButton::clicked, this,
-      &ConcordConnection::onBackupConfigRestore);
+      &ConcordConnection::onWriteConfig);
   connect(buttonLearnIrSingle, &QPushButton::clicked, this,
       &ConcordConnection::onLearnIrSingle);
   connect(buttonLearnIrStream, &QPushButton::clicked, this,
