@@ -12,7 +12,6 @@
 
 #include "zip.h"
 
-
 using namespace std;
 
 namespace lib
@@ -138,6 +137,17 @@ bool unzipToDirectory(unzFile &uf, const QString &destDir)
     }
 
     QString outPath = destDir + u'/' + entryName;
+
+    // zip-slip guard: a crafted archive could contain "../" entries that write
+    // outside destDir -- reject the whole file if any entry escapes it
+    const QString destAbs = QFileInfo(destDir).absoluteFilePath();
+    const QString absOutPath = QFileInfo(outPath).absoluteFilePath();
+    if (!absOutPath.startsWith(destAbs + u'/')) {
+      qWarning() << "unzipToDirectory: entry escapes destination, aborting:"
+          << entryName;
+      return false;
+    }
+
     QDir().mkpath(QFileInfo(outPath).absolutePath());
 
     if (unzOpenCurrentFile(uf) != UNZ_OK) {
