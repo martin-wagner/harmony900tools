@@ -165,7 +165,7 @@ bool RawIrModel::removeRows(int position, int rows, const QModelIndex &parent)
   if (parent.isValid()) {
     return false;
   }
-  auto &rawIrs = config.data().getDevices();
+  auto &rawIrs = config.data().getDevice(id)->getIrCommands().getRawCommands();
   if ((position + rows) > rawIrs.size()) {
     return false;
   }
