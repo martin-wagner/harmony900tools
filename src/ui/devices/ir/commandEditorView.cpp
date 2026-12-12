@@ -248,8 +248,10 @@ void CommandEditorView::setData(uint32_t deviceId,
 
 void CommandEditorView::onEditingPressPreSilenceFinished()
 {
-  uint32_t devicePos;
-  ctx.config()->data().getDevice(deviceId, &devicePos);
+  uint32_t devicePos = 0;
+  if (ctx.config()->data().getDevice(deviceId, &devicePos) == nullptr) {
+    return;
+  }
 
   auto val = pressPreSilenceSpinBox->value();
   ctx.config()->modify().setIrPressPreSilenceMs(val, devicePos);
@@ -257,8 +259,10 @@ void CommandEditorView::onEditingPressPreSilenceFinished()
 
 void CommandEditorView::onEditingHoldPreSilenceFinished()
 {
-  uint32_t devicePos;
-  ctx.config()->data().getDevice(deviceId, &devicePos);
+  uint32_t devicePos = 0;
+  if (ctx.config()->data().getDevice(deviceId, &devicePos) == nullptr) {
+    return;
+  }
 
   auto val = holdPreSilencSpinBox->value();
   ctx.config()->modify().setIrHoldPreSilenceMs(val, devicePos);
@@ -266,8 +270,10 @@ void CommandEditorView::onEditingHoldPreSilenceFinished()
 
 void CommandEditorView::onEditingInterKeyFinished()
 {
-  uint32_t devicePos;
-  ctx.config()->data().getDevice(deviceId, &devicePos);
+  uint32_t devicePos = 0;
+  if (ctx.config()->data().getDevice(deviceId, &devicePos) == nullptr) {
+    return;
+  }
 
   auto val = interKeySpinBox->value();
   ctx.config()->modify().setIrPressInterKeyMs(val, devicePos);
