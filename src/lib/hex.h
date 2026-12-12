@@ -3,6 +3,7 @@
 #pragma once
 
 #include <unistd.h>
+#include <cctype>
 #include <iostream>
 #include <iomanip>
 #include <vector>
@@ -18,7 +19,8 @@ namespace lib
 {
 
 //string hh:mm:ss:MMM text 00 00 00 ...
-inline std::string writeHex(const std::string &text, const std::vector<uint8_t> &data)
+inline std::string writeHex(const std::string &text,
+    const std::vector<uint8_t> &data)
 {
   std::stringstream str;
 
@@ -33,7 +35,8 @@ inline std::string writeHex(const std::string &text, const std::vector<uint8_t> 
 }
 
 //string hh:mm:ss:MMM text 0000 0000 0000 ...
-inline std::string writeHex(const std::string &text, const std::vector<uint16_t> &data)
+inline std::string writeHex(const std::string &text,
+    const std::vector<uint16_t> &data)
 {
   std::stringstream str;
 
@@ -48,7 +51,8 @@ inline std::string writeHex(const std::string &text, const std::vector<uint16_t>
 }
 
 //string hh:mm:ss:MMM text 00000 00000 00000 ...
-inline std::string writeData(const std::string &text, const std::vector<uint16_t> &data)
+inline std::string writeData(const std::string &text,
+    const std::vector<uint16_t> &data)
 {
   std::stringstream str;
 
@@ -77,6 +81,12 @@ inline std::vector<uint8_t> hexStringToBytes(const std::string &code)
     return data;
   }
 
+  for (char c : hex) {
+    if (!isxdigit(static_cast<unsigned char>(c))) {
+      return data;
+    }
+  }
+
   for (int i = 0; i < hex.size(); i += 2) {
     auto byteStr = hex.substr(i, 2);
     auto byte = static_cast<uint8_t>(stoul(byteStr, nullptr, 16));
@@ -87,7 +97,8 @@ inline std::vector<uint8_t> hexStringToBytes(const std::string &code)
 }
 
 // convert vector<uint8_t> to hex string "0x1234abcd..."
-inline std::string bytesToHexString(const std::vector<uint8_t> &data, bool addPrefix = true)
+inline std::string bytesToHexString(const std::vector<uint8_t> &data,
+    bool addPrefix = true)
 {
   static const char *hexChars = "0123456789ABCDEF";
 
