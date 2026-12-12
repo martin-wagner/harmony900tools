@@ -416,7 +416,7 @@ bool models::ProtocolIrModel::setCommandType(
     document::data::CmdCatalogue &worker, int row, const QVariant &value)
 {
   uint32_t devicePos;
-  int index = -1;
+  int index = 0;
   string codeString;
   uint32_t address;
   uint32_t command;
