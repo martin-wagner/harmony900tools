@@ -146,7 +146,7 @@ AddStateCommand::AddStateCommand(ConfigData &c, uint32_t devicePos,
     auto &sm = c.getDevices().at(devicePos).getStateMachines().at(smPos);
     switch (t) {
       case item::StateMachineType::Discrete: {
-        states = sm.relative.states;
+        states = sm.discrete.states;
         actCount = sm.discrete.states.size();
         break;
       }
