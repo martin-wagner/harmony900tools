@@ -55,14 +55,15 @@ Status Decode::parse(TimingStream data, int carrier)
    * rawbuf[0] is unused. The first timing starts at rawbuf[1].
    */
   params->rawbuf[0] = 0;
+  params->rawlen = 1;
   for (size_t i = 0; i < raw.size(); i++) {
     params->rawbuf[i + 1] = raw[i] / kRawTick;
+    params->rawlen = static_cast<uint16_t>(i + 2);
     if (raw[i] > REPEAT_FRAME_THRESHOLD_us) {
       break;
     }
   }
 
-  params->rawlen = static_cast<uint16_t>(raw.size() + 1);
   params->overflow = false;
   params->rcvstate = kStopState;
 
