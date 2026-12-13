@@ -97,7 +97,12 @@ static bool parseArgs(int argc, char **argv, Config &cfg)
         cfg.addStreams.push_back(optarg);
         break;
       case 'c':
-        cfg.addStreamClock = stod(optarg);
+        try {
+          cfg.addStreamClock = stod(optarg);
+        } catch (const exception&) {
+          cout << "error: invalid clock value \"" << optarg << "\"\n";
+          return false;
+        }
         break;
       default:
         return false;
@@ -153,10 +158,14 @@ static bool parseStreamString(const string &input, vector<uint16_t> &out)
     string pauseStr = token.substr(colonPos + 1);
 
     try {
-      uint16_t mark = static_cast<uint16_t>(stoul(markStr));
-      uint16_t pause = static_cast<uint16_t>(stoul(pauseStr));
-      out.push_back(mark);
-      out.push_back(pause);
+      auto markVal = stoul(markStr);
+      auto pauseVal = stoul(pauseStr);
+      if (markVal > UINT16_MAX || pauseVal > UINT16_MAX) {
+        cout << "error: value out of range in token \"" << token << "\"\n";
+        return false;
+      }
+      out.push_back(static_cast<uint16_t>(markVal));
+      out.push_back(static_cast<uint16_t>(pauseVal));
     } catch (const exception &e) {
       cout << "error: could not parse numbers in token \"" << token << "\": "
           << e.what() << "\n";
@@ -181,6 +190,11 @@ bool writeFile(const string &filename, const string &data)
   }
 
   file << data;
+
+  if (!file) {
+    return false;
+  }
+
   file.close();
 
   return true;
@@ -254,7 +268,9 @@ int main(int argc, char **argv)
       auto filename = lib::enumerateFilename(cfg.dumpFileName, i);
       // gnuplot
       auto str = samples.convertGnuplot(cfg.activeHigh);
-      writeFile(filename, str);
+      if (!writeFile(filename, str)) {
+        cerr << "error: failed to write " << filename << endl;
+      }
     }
   }
 

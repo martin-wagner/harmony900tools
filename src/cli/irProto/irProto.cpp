@@ -104,6 +104,10 @@ bool writeFile(const string &filename, const string &data)
 
   file << data;
 
+  if (!file) {
+    return false;
+  }
+
   file.close();
 
   return true;
@@ -182,8 +186,10 @@ int main(int argc, char **argv)
 
     cout << lib::writeHex("irProto raw: ", raw);
 
-    auto crc = lib::parseHarmony32_file(raw[0], raw[1], raw[2], raw[3]);
-    cout << "crc 1: " << hex << crc << dec << endl;
+    if (raw.size() >= 4) {
+      auto crc = lib::parseHarmony32_file(raw[0], raw[1], raw[2], raw[3]);
+      cout << "crc 1: " << hex << crc << dec << endl;
+    }
   }
 
   irProto::File protocols;
@@ -311,7 +317,9 @@ int main(int argc, char **argv)
     if (!cfg.dumpFileName.empty()) {
       // gnuplot
       auto str = samples.convertGnuplot(cfg.activeHigh);
-      writeFile(cfg.dumpFileName, str);
+      if (!writeFile(cfg.dumpFileName, str)) {
+        cerr << "error: failed to write " << cfg.dumpFileName << endl;
+      }
     }
   }
 

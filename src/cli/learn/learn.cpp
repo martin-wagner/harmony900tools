@@ -163,6 +163,10 @@ bool writeFile(const string &filename, const string &data)
 
   file << data;
 
+  if (!file) {
+    return false;
+  }
+
   file.close();
 
   return true;
@@ -361,7 +365,9 @@ bool pollSingleFrame(const string &file, bool firstTask, bool activeHigh = true)
   if (!file.empty()) {
     //gnuplot
     auto str = timingStream.convertGnuplot(activeHigh);
-    writeFile(file, str);
+    if (!writeFile(file, str)) {
+      cerr << "error: failed to write " << file << endl;
+    }
   }
 
   return true;
@@ -455,7 +461,9 @@ bool pollStream(const string &file, chrono::milliseconds timeout,
   if (!file.empty()) {
     //gnuplot
     auto str = timingStream.convertGnuplot(activeHigh);
-    writeFile(file, str);
+    if (!writeFile(file, str)) {
+      cerr << "error: failed to write " << file << endl;
+    }
   }
 
   return true;
