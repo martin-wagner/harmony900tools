@@ -91,19 +91,19 @@ void ConcordConnection::onOpenConnection()
   if (ret) {
     updateActionStates();
     labelConnection->setText(tr("connected"));
-    ready(true);
+    emit ready(true);
   } else {
     progressBar->setRange(0, 100);
     progressBar->setFormat(tr("Error opening connection"));
     emit writeMsg(tr("Error opening connection"));
     labelConnection->setText(tr("Error opening connection"));
-    ready(false);
+    emit ready(false);
   }
 }
 
 void ConcordConnection::onCloseConnection()
 {
-  ready(false);
+  emit ready(false);
 
   concord.disconnectRemote();
   cleanup();
