@@ -89,10 +89,13 @@ bool SetRoleCommand::valid() const
 RemoveRoleCommand* RemoveRoleCommand::fromId(ConfigData &c,
     uint32_t activityPos, uint32_t deviceId, QUndoCommand *parent)
 {
+  if (activityPos >= c.getActivities().size()) {
+    return nullptr;
+  }
   auto &roles = c.getActivities()[activityPos].getRoles();
   for (uint32_t i = 0; i < roles.size(); i++) {
     if (roles[i].deviceId.get() == deviceId) {
-      new RemoveRoleCommand(c, activityPos, i, parent);
+      return new RemoveRoleCommand(c, activityPos, i, parent);
     }
   }
   return nullptr;
