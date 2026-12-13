@@ -138,10 +138,13 @@ bool AddPowerOffDevice::valid() const
 RemovePowerOnDevice* RemovePowerOnDevice::fromId(ConfigData &c,
     uint32_t activityPos, uint32_t deviceId, QUndoCommand *parent)
 {
+  if (activityPos >= c.getActivities().size()) {
+    return nullptr;
+  }
   auto &devices = c.getActivities()[activityPos].getPowerOnDevices();
   for (uint32_t i = 0; i < devices.size(); i++) {
     if (devices[i] == deviceId) {
-      new RemovePowerOnDevice(c, activityPos, i, parent);
+      return new RemovePowerOnDevice(c, activityPos, i, parent);
     }
   }
   return nullptr;
@@ -204,10 +207,13 @@ bool RemovePowerOnDevice::valid() const
 RemovePowerOffDevice* RemovePowerOffDevice::fromId(ConfigData &c,
     uint32_t activityPos, uint32_t deviceId, QUndoCommand *parent)
 {
+  if (activityPos >= c.getActivities().size()) {
+    return nullptr;
+  }
   auto &devices = c.getActivities()[activityPos].getPowerOffDevices();
   for (uint32_t i = 0; i < devices.size(); i++) {
     if (devices[i] == deviceId) {
-      new RemovePowerOffDevice(c, activityPos, i, parent);
+      return new RemovePowerOffDevice(c, activityPos, i, parent);
     }
   }
   return nullptr;
