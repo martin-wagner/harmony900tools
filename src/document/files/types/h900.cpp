@@ -1216,7 +1216,7 @@ bool H900userconfig::readActivitiy(pugi::xml_node &activity, uint32_t id)
         emit writeLog(LogLevel::Debug,
             tr("import activity: unknown property (name = %1, value = %2)").arg(
                 qstr(name)).arg(qstr(unknown.text)), ContentType::PlainText);
-        worker->setDeviceUnknownProperty(unknown, pos);
+        worker->setActivityUnknownProperty(unknown, pos);
         break;
       }
     }
@@ -1594,7 +1594,7 @@ bool H900userconfig::dumpUserConfigXml(int pugiFormat)
   ret = xml.save_file(QString(wp + "/" + userConfigPath).toUtf8(),
       PUGIXML_TEXT("  "), pugiFormat, pugi::encoding_utf8);
 #endif
-  return true;
+  return ret;
 }
 
 bool H900userconfig::writeProperties(pugi::xml_node &root)
@@ -1643,7 +1643,7 @@ bool H900userconfig::writeController(pugi::xml_node &root)
   controller.append_child("Manufacturer").text().set(c->getController().mnf.get());
   controller.append_child("Model").text().set(c->getController().model.get());
   auto properties = controller.append_child("Properties");
-  for (const auto &prop : c->getUser().getUnknownProperties()) {
+  for (const auto &prop : c->getController().getUnknownProperties()) {
     writeUnknownElement(properties, prop);
   }
   auto presentation = controller.append_child("Presentation");
@@ -2370,7 +2370,7 @@ bool H900userconfig::dumpActionListXml(int pugiFormat)
   ret = xml.save_file(QString(wp + "/" + actionListPath).toUtf8(),
       PUGIXML_TEXT("  "), pugiFormat, pugi::encoding_utf8);
 #endif
-  return true;
+  return ret;
 }
 
 bool H900userconfig::exportDevices(pugi::xml_node &root)
