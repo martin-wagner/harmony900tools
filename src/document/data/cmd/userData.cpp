@@ -13,7 +13,7 @@ namespace data
 SetUserMetadataCommand::SetUserMetadataCommand(ConfigData &c,
     const QString &user, const QString &creationTimestamp,
     const QString &modificationTimestamp, QUndoCommand *parent) :
-    BaseCommand(QObject::tr("Set user metadata)"), parent), c(c), user(
+    BaseCommand(QObject::tr("Set user metadata"), parent), c(c), user(
         user.toStdString()), creation(creationTimestamp.toStdString()), modification(
         modificationTimestamp.toStdString())
 {
@@ -24,7 +24,7 @@ SetUserMetadataCommand::SetUserMetadataCommand(ConfigData &c,
 
 SetUserMetadataCommand::SetUserMetadataCommand(ConfigData &c,
     QUndoCommand *parent) :
-    BaseCommand(QObject::tr("Create/update user metadata)"), parent), c(c)
+    BaseCommand(QObject::tr("Create/update user metadata"), parent), c(c)
 {
   user = qgetenv("USER");
   if (user.empty()) {

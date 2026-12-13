@@ -13,7 +13,7 @@ namespace data
 SetControllerMetadataCommand::SetControllerMetadataCommand(ConfigData &c,
     const QString &type, const QString &mnf, const QString &model,
     const QString &label, QUndoCommand *parent):
-        BaseCommand(QObject::tr("Set controller metadata)"), parent), c(c), type(
+        BaseCommand(QObject::tr("Set controller metadata"), parent), c(c), type(
             type.toStdString()), mnf(mnf.toStdString()), model(
                 model.toStdString()), label(
                     label.toStdString())

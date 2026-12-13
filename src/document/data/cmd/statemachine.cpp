@@ -96,7 +96,7 @@ bool EditStateMachineCommand::checkRemove(StateMachineDeviceType type)
     }
     if (reject) {
       QMessageBox::warning(nullptr, tr("Control is used"),
-          tr("This control is currently used by the control \"%2\" "
+          tr("This control is currently used by the control \"%1\" "
               "within the same device. It can't be modified or deleted, "
               "without removing it there first.").arg(
               sm.smType.get().getQString()), QMessageBox::Ok);
