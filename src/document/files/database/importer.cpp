@@ -36,7 +36,6 @@ bool Database::setDatabase(const DatabasePaths &paths)
 {
   json j;
 
-  auto keyLc = strq(keyCatalogueLc);
   auto keyMnf = strq(keyCatalogueMnf);
   auto keyMnfName = strq(keyCatalogueMnfName);
   auto keyDev = strq(keyCatalogueDev);
@@ -98,16 +97,7 @@ bool Database::setDatabase(const DatabasePaths &paths)
         ContentType::PlainText);
     clear();
     return false;
-
   }
-  if ((!j.contains(keyLc)) || !j.at(keyLc).is_number_unsigned()) {
-    emit writeLog(LogLevel::Error,
-        tr("load %1: no Device entries").arg(d.catalogue),
-        ContentType::PlainText);
-    clear();
-    return false;
-  }
-  deviceCount = j.at(keyLc).get<uint64_t>();
 
   if (!j.contains(keyMnf)) {
     emit writeLog(LogLevel::Error,
@@ -191,6 +181,10 @@ bool Database::setDatabase(const DatabasePaths &paths)
     }
 
     db.emplace(mnfKey, move(manufacturer));
+  }
+
+  for (const auto &entry : db) {
+    deviceCount += entry.second.devices.size();
   }
 
   return protocolDatabase.setDatabase(paths);
