@@ -50,7 +50,7 @@ bool DeviceStorage::import(Config &c)
     ret &= importDeviceJson(c);
   } catch (const exception &e) {
     emit writeLog(LogLevel::Error,
-        tr("inport device: exception: %1").arg(QString(e.what())),
+        tr("import device: exception: %1").arg(QString(e.what())),
         ContentType::PlainText);
   }
 
@@ -180,7 +180,7 @@ bool DeviceStorage::writeDeviceJson(const data::ConfigData &c, int deviceId)
   const auto *device = c.getDevice(deviceId);
   if (device == nullptr) {
     emit writeLog(LogLevel::Error,
-        tr("inport device: invalid device id %1").arg(deviceId),
+        tr("export device: invalid device id %1").arg(deviceId),
         ContentType::PlainText);
     return false;
   }
@@ -241,7 +241,14 @@ bool DeviceStorage::writeDeviceJson(const data::ConfigData &c, int deviceId)
     f << j.dump(4);
   } catch (const exception &e) {
     emit writeLog(LogLevel::Error,
-        tr("load: Json serialise error: %1").arg(QString(e.what())),
+        tr("export device: Json serialise error: %1").arg(QString(e.what())),
+        ContentType::PlainText);
+    return false;
+  }
+
+  if (!f) {
+    emit writeLog(LogLevel::Error,
+        tr("export device: failed to write %1").arg(file),
         ContentType::PlainText);
     return false;
   }

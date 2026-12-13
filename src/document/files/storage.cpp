@@ -179,7 +179,14 @@ bool ConfigStorage::writeUserConfigJson(const data::ConfigData &c)
     f << j.dump(4);
   } catch (const exception &e) {
     emit writeLog(LogLevel::Error,
-        tr("load: Json serialise error: %1").arg(QString(e.what())),
+        tr("dump: Json serialise error: %1").arg(QString(e.what())),
+        ContentType::PlainText);
+    return false;
+  }
+
+  if (!f) {
+    emit writeLog(LogLevel::Error,
+        tr("dump: failed to write %1").arg(wp + "/" + jsonPath),
         ContentType::PlainText);
     return false;
   }
