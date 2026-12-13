@@ -53,7 +53,7 @@ Stream::Status Stream::addChunk(const std::vector<uint8_t> &data, bool first)
   //move non-timing words
   moveExcessBytes(first);
   //calculate clock
-  if (first) {
+  if (first && (excess.size() >= 2) && !payload.empty()) {
     clock = static_cast<double>(excess[1]) * 1000000.0 / payload[0];
   }
 
