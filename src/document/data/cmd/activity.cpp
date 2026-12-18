@@ -9,7 +9,8 @@ namespace document
 namespace data
 {
 
-AddActivityCommand::AddActivityCommand(ConfigData &c, int pos, QUndoCommand *parent) :
+AddActivityCommand::AddActivityCommand(ConfigData &c, int pos,
+    QUndoCommand *parent) :
     BaseCommand("", parent), c(c), pos(pos)
 {
   id = lib::UidGenerator::getInstance().generate();
@@ -74,15 +75,14 @@ void AddActivityCommand::setPos()
   }
 }
 
-
 MoveActivityCommand::MoveActivityCommand(ConfigData &c, uint32_t currentPos,
     uint32_t newPos, QUndoCommand *parent) :
     BaseCommand(
         QObject::tr("Move activity (From: %1, To: %2)").arg(currentPos).arg(
             newPos), parent), c(c), oldPos(currentPos), newPos(newPos)
 {
-  if ((currentPos > c.getActivities().size())
-      || (newPos > c.getActivities().size())) {
+  auto size = c.getActivities().size();
+  if ((currentPos >= size) || (newPos >= size)) {
     return;
   }
   isValid = true;
@@ -134,11 +134,10 @@ bool MoveActivityCommand::valid() const
   return isValid;
 }
 
-
 RemoveActivityCommand::RemoveActivityCommand(ConfigData &c, uint32_t pos,
     QUndoCommand *parent) :
-    BaseCommand(QObject::tr("Remove activity (Pos: %1)").arg(pos), parent), c(c), pos(
-        pos), activity(0)
+    BaseCommand(QObject::tr("Remove activity (Pos: %1)").arg(pos), parent), c(
+        c), pos(pos), activity(0)
 {
   if (pos >= c.getActivities().size()) {
     //beyond end
@@ -175,7 +174,6 @@ void RemoveActivityCommand::undo()
   emit itemAdded(Item::ACTIVITY, pos);
   emit dirtyChanged(true);
 }
-
 
 bool RemoveActivityCommand::valid() const
 {
