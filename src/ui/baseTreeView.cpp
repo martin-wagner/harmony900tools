@@ -214,12 +214,16 @@ void BaseTreeView::bindModel(QAbstractItemModel *model)
 
   onUserLevelChanged(ctx.userLevel().getLevel());
 
-  emit availabilityChanged();
   emit selectionChanged(-1);
+  emit availabilityChanged();
 }
 
 int BaseTreeView::getCurrentRow() const
 {
+  if ((treeView->selectionModel() == nullptr)) {
+    return -1;
+  }
+
   const QModelIndexList selected = treeView->selectionModel()->selectedRows();
   if (selected.isEmpty()) {
     return -1;
@@ -229,6 +233,10 @@ int BaseTreeView::getCurrentRow() const
 
 int BaseTreeView::getCurrentColumn() const
 {
+  if ((treeView->selectionModel() == nullptr)) {
+    return -1;
+  }
+
   const QModelIndexList selected = treeView->selectionModel()->selectedRows();
   if (selected.isEmpty()) {
     return -1;

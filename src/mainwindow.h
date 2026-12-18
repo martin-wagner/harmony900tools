@@ -90,6 +90,7 @@ class MainWindow: public QMainWindow
     void setCurrentFile(const QString &fileName);
     QString infoText();
     QString strippedName(const QString &fullFileName);
+    void clearModelView();
     void updateModelView();
     void setTitle(const QString &append = "");
     bool importData(const std::vector<uint8_t> &data);

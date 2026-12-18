@@ -62,6 +62,7 @@ void MainWindow::newFile()
 {
   if (maybeSave()) {
     undo.clear();
+    clearModelView();
     config->create();
     updateModelView();
     setCurrentFile(QString());
@@ -691,6 +692,7 @@ void MainWindow::loadFile(const QString &fileName)
 
   QGuiApplication::setOverrideCursor(Qt::WaitCursor);
   undo.clear();
+  clearModelView();
   auto res = config->read(fileName);
   if (!res) {
     QMessageBox::warning(this, tr("Application"),
@@ -784,11 +786,22 @@ void MainWindow::commitData(QSessionManager &manager)
   }
 }
 
+void MainWindow::clearModelView()
+{
+  deviceEditor->setModel(nullptr);
+  activityEditor->setModel(nullptr);
+  if (deviceModel != nullptr) {
+    delete deviceModel;
+    deviceModel = nullptr;
+  }
+  if (activityModel != nullptr) {
+    delete activityModel;
+    activityModel = nullptr;
+  }
+}
+
 void MainWindow::updateModelView()
 {
-  if (deviceModel != nullptr) {
-    deviceModel->deleteLater();
-  }
   deviceModel = new models::DeviceModel(*config, this);
   deviceEditor->setModel(deviceModel);
   connect(deviceModel, &models::DeviceModel::writeLog, log,
@@ -796,9 +809,6 @@ void MainWindow::updateModelView()
   connect(deviceModel, &models::DeviceModel::writeMsg, log,
       &LogViewer::addMessage);
 
-  if (activityModel != nullptr) {
-    activityModel->deleteLater();
-  }
   activityModel = new models::ActivityModel(*config, this);
   activityEditor->setModel(activityModel);
   connect(activityModel, &models::ActivityModel::writeLog, log,
@@ -1004,6 +1014,7 @@ void MainWindow::setTitle(const QString &append)
 bool MainWindow::importData(const std::vector<uint8_t> &data)
 {
   undo.clear();
+  clearModelView();
   auto ret = config->read(data, document::Type::H900);
   if (!ret) {
     QMessageBox::warning(this, tr("Application"), tr("Error parsing config"));
