@@ -50,6 +50,8 @@ string TimingStream::convertGnuplot(bool activeHigh) const
   if (!activeHigh) {
     markValue = 0;
   }
+  //opposite level for the pause part of each block
+  uint32_t offValue = 1 - markValue;
 
   for (const auto &block : data) {
     // Start of mark (ON state)
@@ -57,7 +59,7 @@ string TimingStream::convertGnuplot(bool activeHigh) const
 
     // End of mark, start of segment (OFF state)
     time_us += block.mark_us;
-    plotData.push_back( { time_us, 0 });
+    plotData.push_back( { time_us, offValue });
 
     // End of segment (prepare for next mark)
     time_us += block.pause_us;
@@ -97,7 +99,6 @@ string TimingStream::convertIntString() const
 
 string TimingStream::convertAsciiPlot(uint32_t width, bool activeHigh, bool includeHeader) const
 {
-  //todo active high...
   string header;
   string top;
   string bottom;
@@ -105,19 +106,24 @@ string TimingStream::convertAsciiPlot(uint32_t width, bool activeHigh, bool incl
   uint32_t base = 250; //us per char //todo so am einfachsten.
   bool level = false;
   bool truncated = false;
+  //active-high: marks on the top line; active-low: marks on the bottom line
   auto append = [&](const string &t, const string &b, uint32_t count = 1) {
     if (used < width) {
-      top += t;
-      bottom += b;
+      if (activeHigh) {
+        top += t;
+        bottom += b;
+      } else {
+        top += b;
+        bottom += t;
+      }
       used += count;
     }
   };
-  string truncationMarker = "...";
-  width = width - 3;
-
-  if (data.empty() || (width < 25)) {
+  if (data.empty() || (width < 28)) {
     return "";
   }
+  string truncationMarker = "...";
+  width = width - 3;
 
   if (includeHeader) {
     header = "µs per div: " + to_string(base) + '\n';
