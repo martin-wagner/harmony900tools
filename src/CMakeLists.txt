@@ -236,6 +236,7 @@ if(WIN32)
       $<TARGET_FILE:Qt6::Gui>
       $<TARGET_FILE:Qt6::Widgets>
       $<TARGET_FILE:Qt6::Svg>
+      $<TARGET_FILE:Qt6::Network>
       ${mxeSourcePath}/bin/icudt78.dll
       ${mxeSourcePath}/bin/icuin78.dll
       ${mxeSourcePath}/bin/icuuc78.dll
