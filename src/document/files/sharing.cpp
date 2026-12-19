@@ -124,8 +124,7 @@ bool DeviceStorage::importDeviceJson(Config &c)
   //fetch required protocol types
   if ((!j.contains("Lib")) || !j.at("Lib").is_array()) {
     emit writeLog(LogLevel::Error,
-        tr("load %1: protocol libs missing").arg(file).arg(version),
-        ContentType::PlainText);
+        tr("load %1: protocol libs missing").arg(file), ContentType::PlainText);
     return false;
   }
   auto lib = j.at("Lib").get<vector<string>>();
