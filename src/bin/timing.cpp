@@ -97,7 +97,8 @@ string TimingStream::convertIntString() const
   return str.str();
 }
 
-string TimingStream::convertAsciiPlot(uint32_t width, bool activeHigh, bool includeHeader) const
+string TimingStream::convertAsciiPlot(uint32_t width, bool activeHigh,
+    bool includeHeader) const
 {
   string header;
   string top;
@@ -119,6 +120,24 @@ string TimingStream::convertAsciiPlot(uint32_t width, bool activeHigh, bool incl
       used += count;
     }
   };
+  auto appendEdge = [&](const string &topChar, const string &bottomChar) {
+    if (used < width) {
+      if (activeHigh) {
+        top += topChar;
+        bottom += bottomChar;
+      } else {
+        // Mirror the edge direction for active-low.
+      if (topChar == "┌") {
+        top += "┐";
+        bottom += "└";
+      } else {
+        top += "┌";
+        bottom += "┘";
+      }
+    }
+    used++;
+  }
+};
   if (data.empty() || (width < 28)) {
     return "";
   }
@@ -140,7 +159,7 @@ string TimingStream::convertAsciiPlot(uint32_t width, bool activeHigh, bool incl
 
     // rising edge
     if (!level && (mark_divs > 0)) {
-      append("┌", "┘");
+      appendEdge("┌", "┘");
       level = true;
       if (used >= width) {
         truncated = true;
@@ -162,7 +181,7 @@ string TimingStream::convertAsciiPlot(uint32_t width, bool activeHigh, bool incl
 
     // falling edge
     if (level && (mark_divs > 0)) {
-      append("┐", "└");
+      appendEdge("┐", "└");
       level = false;
       if (used >= width) {
         truncated = true;
