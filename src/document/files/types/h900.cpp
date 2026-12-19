@@ -22,6 +22,9 @@ namespace document
 namespace files
 {
 
+// Sanity cap for soft-button UI positions
+static const int MAX_SOFT_BUTTON_POS = 1000;
+
 //not a class member!. for generic types
 template<typename T>
 void writeProperty(pugi::xml_node &parent, const char *name,
@@ -513,7 +516,10 @@ bool H900userconfig::readDeviceSoftButtons(pugi::xml_node &buttons)
 
   for (pugi::xml_node button : buttons.children("Button")) {
     auto uiPos = button.child("Position").text().as_int(-1);
-    if (uiPos < 0) {
+    if ((uiPos < 0) || (uiPos > MAX_SOFT_BUTTON_POS)) {
+      emit writeLog(LogLevel::Warning,
+          tr("xml: soft button position %1 out of range").arg(uiPos),
+          ContentType::PlainText);
       return false;
     }
     buttonsByPos[uiPos] = button;
@@ -791,9 +797,15 @@ bool H900userconfig::readActionSequence(pugi::xml_node &sequence,
 
   auto target = sequence.child("Target").text().as_string();
   if (string(target) != "Device") {
+    QString context;
+    if (c->getDevices().empty()) {
+      context = tr("unknown device");
+    } else {
+      context = qstr(c->getDevices().back().label.get());
+    }
     emit writeLog(LogLevel::Warning,
         tr("xml: Action Target != Device in %1. This is not supported").arg(
-            qstr(c->getDevices().back().label.get())), ContentType::PlainText);
+            context), ContentType::PlainText);
     return false;
   }
   auto operation = sequence.child("Operation");
@@ -1336,7 +1348,10 @@ bool H900userconfig::readActivitySoftButtons(pugi::xml_node &buttons)
 
   for (pugi::xml_node button : buttons.children("Button")) {
     auto uiPos = button.child("Position").text().as_int(-1);
-    if (uiPos < 0) {
+    if ((uiPos < 0) || (uiPos > MAX_SOFT_BUTTON_POS)) {
+      emit writeLog(LogLevel::Warning,
+          tr("xml: soft button position %1 out of range").arg(uiPos),
+          ContentType::PlainText);
       return false;
     }
     buttonsByPos[uiPos] = button;
