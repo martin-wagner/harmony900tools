@@ -90,6 +90,14 @@ bool Database::setDatabase(const DatabasePaths &paths)
     return false;
   }
 
+  if (!j.contains(strq(keyCatalogueVersion))
+      || !j.at(strq(keyCatalogueVersion)).is_number_unsigned()) {
+    emit writeLog(LogLevel::Error,
+        tr("load %1: missing or invalid version entry").arg(d.catalogue),
+        ContentType::PlainText);
+    clear();
+    return false;
+  }
   auto version = j.at(strq(keyCatalogueVersion)).get<uint32_t>();
   if (version != catalogueVersion) {
     emit writeLog(LogLevel::Error,
@@ -747,8 +755,8 @@ void Database::detectDeviceFeatures(const json &j,
   }
 }
 
-const json& files::Database::Database::getFeature(const json &j,
-    const string &type, int index) const
+const json& Database::Database::getFeature(const json &j, const string &type,
+    int index) const
 {
   int count;
 
