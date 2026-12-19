@@ -2,6 +2,8 @@
 
 #include "button.h"
 
+#include <stdexcept>
+
 using namespace std;
 
 namespace document
@@ -27,7 +29,11 @@ uint32_t Button::getDevice(const string &aid)
   if (first == string::npos) {
     return 0;
   }
-  return stoul(aid.substr(0, first));
+  try {
+    return stoul(aid.substr(0, first));
+  } catch (const exception &) {
+    return 0;
+  }
 }
 
 }

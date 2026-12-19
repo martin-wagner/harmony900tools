@@ -185,8 +185,33 @@ target_link_libraries(test_activityJson
 )
 
 # ---------------------------------------------------------------------------
+# test_button (Button action-ID parsing on the import path)
+# ---------------------------------------------------------------------------
+add_executable(test_button
+    test_button.cpp
+    ${ITEMS_DIR}/button.cpp
+    ${SRC_DIR}/enum.cpp
+)
+
+target_include_directories(test_button
+    PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${SRC_DIR}
+        ${TEST_DIR}
+        ${ITEMS_DIR}
+)
+
+target_link_libraries(test_button
+    PRIVATE
+        GTest::gtest_main
+        magic_enum::magic_enum
+        Qt6::Core
+)
+
+# ---------------------------------------------------------------------------
 # add to test suite
 # ---------------------------------------------------------------------------
+gtest_discover_tests(test_button)
 gtest_discover_tests(test_deviceJson)
 gtest_discover_tests(test_commonJson)
 gtest_discover_tests(test_activityJson)
