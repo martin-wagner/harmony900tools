@@ -873,7 +873,7 @@ bool Database::readInputFeature(const nlohmann::json &j,
 
   //pull the states / actions
   res = readStateMachine("Inputs", "InputName", jif, sm,
-      data::ActionType::SetAction); //todo seems to be always "SetAction" for input
+      data::ActionType::SetAction);
   if (res == true) {
     device.getStateMachines().push_back(sm);
   } else {
@@ -1002,7 +1002,7 @@ bool Database::readInternalStateFeature(const nlohmann::json &j,
 
   //pull the states / actions
   res = readStateMachine("StateValues", "StateValueName", j, sm,
-      data::ActionType::ChangeAction); //todo seems to be always "ChangeAction" for states
+      data::ActionType::ChangeAction);
   if (res == true) {
     device.getStateMachines().push_back(sm);
   } else {
@@ -1136,6 +1136,7 @@ bool Database::readActionSequences(const nlohmann::json &j,
 bool Database::readActionSequence(const nlohmann::json &j,
     data::item::SequenceItem &out) const
 {
+  int devActionType = -1; //transition discriminator, only meaningful for IRDevAction
   data::PropertyEnum<data::DatabaseOperation> dbOperation(
       data::DatabaseOperation::Unknown);
 
@@ -1165,7 +1166,18 @@ bool Database::readActionSequence(const nlohmann::json &j,
       out.mod.set(data::Modifier::Hold).setIncluded(data::Used::YES);
       break;
     case data::DatabaseOperation::IRDevAction:
-      out.opcode.set(data::Operation::ForceValue); //todo setvalue / forcevalue?
+      //DevActionType discriminates the transition kind in the database
+      //  1 = force the state value without triggering actions (power-on resets).
+      //  2 = set the state value and trigger its matching discrete actions
+      //      (input chains like Input -> Screen -> IR command),
+      if (j.contains("DevActionType") && j.at("DevActionType").is_number_integer()) {
+        devActionType = j.at("DevActionType").get<int>();
+      }
+      if (devActionType == 2) {
+        out.opcode.set(data::Operation::SetValue);
+      } else {
+        out.opcode.set(data::Operation::ForceValue);
+      }
       break;
     default:
       return false;
