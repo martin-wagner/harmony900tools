@@ -330,6 +330,39 @@ TEST(FileParse, ValidHeaderEmptyCommandCount)
   removeTempFile(path);
 }
 
+TEST(FileParse, HugeObjectCountRejected)
+{
+  // count = 0xFFFF would make the offset table range exceed the file --
+  // parse() must reject it instead of building out-of-range iterators.
+  std::vector<uint8_t> data = { 0x01, 0x01, 0x05, 0x00, 0x00, // header
+      0x01,                          // unknown byte (always 1)
+      0xFF, 0xFF                     // count = 65535 -> table does not fit
+      };
+  auto path = writeTempFile(data);
+  File f;
+  auto status = f.parse(path);
+  EXPECT_EQ(status, Status::ERROR_SIZE);
+  removeTempFile(path);
+}
+
+TEST(FileParse, NonAscendingOffsetsRejected)
+{
+  // count=2 with offsets [7, 3] -- descending table would invert the
+  // [start, end) ranges built in parseObject(). Words are little-endian
+  // in-file (parseHarmony16_file: low byte first).
+  std::vector<uint8_t> data = { 0x01, 0x01, 0x05, 0x00, 0x00, // header
+      0x01,                          // unknown byte (always 1)
+      0x02, 0x00,                    // count = 2
+      0x07, 0x00,                    // offset[0] = 7
+      0x03, 0x00                     // offset[1] = 3 (< previous -> rejected)
+      };
+  auto path = writeTempFile(data);
+  File f;
+  auto status = f.parse(path);
+  EXPECT_EQ(status, Status::ERROR_FILE_FORMAT);
+  removeTempFile(path);
+}
+
 // ===========================================================================
 // File – appendStream + getStreamCount
 // ===========================================================================
@@ -515,11 +548,6 @@ TEST(FileAccess, OutOfRangeThrows)
 
 // ===========================================================================
 // File – serialise (in-memory) round-trip
-//
-// NOTE: Due to BUG-3 (offset table off-by-one in serialise()), parse() of
-// serialised output is expected to FAIL or produce garbled data. These tests
-// document the current behaviour. When the bug is fixed, the EXPECT_NE on
-// status should become EXPECT_EQ(status, Status::OK).
 // ===========================================================================
 
 TEST(FileSerialise, OutputStartsWithHeader)

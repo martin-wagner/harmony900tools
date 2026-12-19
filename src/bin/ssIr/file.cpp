@@ -153,15 +153,23 @@ Status File::parse(const string &filename)
     return Status::OK;
   }
 
+  //the offset table must fit into the remaining data
+  if (raw.size() < (HEADER_SIZE + 2 * objectCount)) {
+    return Status::ERROR_SIZE;
+  }
+
   auto ret = lib::parseHarmony16_file(
       { raw.begin() + 3, raw.begin() + 3 + 2 * objectCount }, offsetTable);
   if (ret != true) {
     return Status::ERROR_FILE_FORMAT;
   }
-  //offsets need to be within the file
-  for (const auto &o : offsetTable) {
-    if (o > raw.size()) {
+  //offsets need to be within the file and in ascending order
+  for (int i = 0; i < offsetTable.size(); i++) {
+    if (offsetTable[i] > raw.size()) {
       return Status::ERROR_SIZE;
+    }
+    if ((i > 0) && (offsetTable[i] < offsetTable[i - 1])) {
+      return Status::ERROR_FILE_FORMAT;
     }
   }
 
