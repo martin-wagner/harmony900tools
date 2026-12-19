@@ -354,7 +354,8 @@ TEST(FileParse, NonAscendingOffsetsRejected)
       0x01,                          // unknown byte (always 1)
       0x02, 0x00,                    // count = 2
       0x07, 0x00,                    // offset[0] = 7
-      0x03, 0x00                     // offset[1] = 3 (< previous -> rejected)
+      0x03, 0x00,                    // offset[1] = 3 (< previous -> rejected)
+      0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 //make file long enough
       };
   auto path = writeTempFile(data);
   File f;

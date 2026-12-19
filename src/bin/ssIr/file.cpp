@@ -154,7 +154,7 @@ Status File::parse(const string &filename)
   }
 
   //the offset table must fit into the remaining data
-  if (raw.size() < (HEADER_SIZE + 2 * objectCount)) {
+  if (raw.size() < (2 + 1 + 2 * objectCount)) {
     return Status::ERROR_SIZE;
   }
 
