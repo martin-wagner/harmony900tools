@@ -284,10 +284,11 @@ bool sendFrame(const vector<uint8_t> &frame)
   return false;
 }
 
-bool pollSingleFrame(const string &file, bool firstTask, bool activeHigh = true)
+bool pollSingleFrame(const string &file, bool activeHigh = true)
 {
   trx::Single single;
   vector<uint8_t> rx;
+  bool firstTask = true;
 
   if (cfg.verbosity > 0) {
     cout << "poll single frame" << endl << "-------------" << endl;
@@ -374,10 +375,11 @@ bool pollSingleFrame(const string &file, bool firstTask, bool activeHigh = true)
 }
 
 bool pollStream(const string &file, chrono::milliseconds timeout,
-    bool firstTask, bool activeHigh = true)
+    bool activeHigh = true)
 {
   trx::Stream stream;
   vector<uint8_t> rx;
+  bool firstTask = true;
 
   if (cfg.verbosity > 0) {
     cout << "poll stream" << endl << "-------------" << endl;
@@ -443,9 +445,9 @@ bool pollStream(const string &file, chrono::milliseconds timeout,
   auto timingStream = TimingStream::fromMarkSegment(payload);
 
   if (cfg.verbosity > 0) {
-    cout << "single frame (hex): " << timingStream.convertHexString() << endl;
+    cout << "stream (hex): " << timingStream.convertHexString() << endl;
   }
-  cout << "single frame (tµs): " << timingStream.convertIntString() << endl;
+  cout << "stream (tµs): " << timingStream.convertIntString() << endl;
   cout << timingStream.convertAsciiPlot(lib::getTerminalWidth(), activeHigh)
       << endl;
 
