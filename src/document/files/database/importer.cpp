@@ -847,7 +847,6 @@ bool Database::readInputFeature(const nlohmann::json &j,
     data::item::Device &device, Config &config, bool hasFeature) const
 {
   data::item::StateMachine sm;
-  data::item::DeviceAction a;
   bool res;
 
   if (!hasFeature) {
@@ -873,7 +872,8 @@ bool Database::readInputFeature(const nlohmann::json &j,
   sm.delayMs.set(inputDelay).setIncluded(data::Used::YES);
 
   //pull the states / actions
-  res = readStateMachine("Inputs", "InputName", jif, sm);
+  res = readStateMachine("Inputs", "InputName", jif, sm,
+      data::ActionType::SetAction); //todo seems to be always "SetAction" for input
   if (res == true) {
     device.getStateMachines().push_back(sm);
   } else {
@@ -916,6 +916,7 @@ bool Database::readPowerFeature(const nlohmann::json &j,
       if (res != true) {
         return false;
       }
+      a.actionType.set(data::ActionType::SetAction);
       sm.discrete.states.push_back("Off");
       sm.discrete.enterStateAction.push_back(a);
 
@@ -923,6 +924,7 @@ bool Database::readPowerFeature(const nlohmann::json &j,
       if (res != true) {
         return false;
       }
+      a.actionType.set(data::ActionType::ChangeAction);
       sm.discrete.states.push_back("On");
       sm.discrete.enterStateAction.push_back(a);
       break;
@@ -934,9 +936,11 @@ bool Database::readPowerFeature(const nlohmann::json &j,
       if (res != true) {
         return false;
       }
+      a.actionType.set(data::ActionType::NextAction);
       sm.relative.nextStateAction = a;
       res = checkReadActionSequences("PowerOnResetActions", jpf, a);
       if (res == true) {
+        a.actionType.set(data::ActionType::ResetAction);
         sm.relative.resetAction = a;
       }
       break;
@@ -976,7 +980,6 @@ bool Database::readInternalStateFeature(const nlohmann::json &j,
     data::item::Device &device, Config &config) const
 {
   data::item::StateMachine sm;
-  data::item::DeviceAction a;
   int valueDelay = 0;
   bool res;
 
@@ -998,7 +1001,8 @@ bool Database::readInternalStateFeature(const nlohmann::json &j,
   sm.delayMs.set(valueDelay).setIncluded(data::Used::YES);
 
   //pull the states / actions
-  res = readStateMachine("StateValues", "StateValueName", j, sm);
+  res = readStateMachine("StateValues", "StateValueName", j, sm,
+      data::ActionType::ChangeAction); //todo seems to be always "ChangeAction" for states
   if (res == true) {
     device.getStateMachines().push_back(sm);
   } else {
@@ -1017,7 +1021,8 @@ bool Database::readOutputFeature(const nlohmann::json &j,
 }
 
 bool Database::readStateMachine(const string &keyArray, const string &keyName,
-    const nlohmann::json &j, data::item::StateMachine &sm) const
+    const nlohmann::json &j, data::item::StateMachine &sm,
+    data::ActionType discreteActionType) const
 {
   bool res;
   data::item::DeviceAction a;
@@ -1033,9 +1038,11 @@ bool Database::readStateMachine(const string &keyArray, const string &keyName,
     if (res == true) {
       //discrete action (has action assigned to input)
       sm.discrete.states.push_back(name);
+      a.actionType.set(discreteActionType);
       sm.discrete.enterStateAction.push_back(a);
     } else {
       //relative action (uses general actions)
+      a.actionType.set(data::ActionType::NextAction);
       sm.relative.states.push_back(name);
     }
   }
@@ -1059,22 +1066,27 @@ bool Database::readStateMachine(const string &keyArray, const string &keyName,
   //pull non-input related actions
   res = checkReadActionSequences("StartActions", j, a);
   if (res == true) {
+    a.actionType.set(data::ActionType::StartAction);
     sm.startAction = a;
   }
   res = checkReadActionSequences("FinishActions", j, a);
   if (res == true) {
+    a.actionType.set(data::ActionType::FinishAction);
     sm.finishAction = a;
   }
   res = checkReadActionSequences("ResetActions", j, a);
   if (res == true) {
+    a.actionType.set(data::ActionType::ResetAction);
     sm.relative.resetAction = a;
   }
   res = checkReadActionSequences("NextActions", j, a);
   if (res == true) {
+    a.actionType.set(data::ActionType::NextAction);
     sm.relative.nextStateAction = a;
   }
   res = checkReadActionSequences("PreviousActions", j, a);
   if (res == true) {
+    a.actionType.set(data::ActionType::PrevAction);
     sm.relative.prevStateAction = a;
   }
   if (!sm.startAction.has_value() && !sm.finishAction.has_value()
@@ -1153,7 +1165,7 @@ bool Database::readActionSequence(const nlohmann::json &j,
       out.mod.set(data::Modifier::Hold).setIncluded(data::Used::YES);
       break;
     case data::DatabaseOperation::IRDevAction:
-      out.opcode.set(data::Operation::ForceValue);
+      out.opcode.set(data::Operation::ForceValue); //todo setvalue / forcevalue?
       break;
     default:
       return false;
