@@ -21,7 +21,7 @@ constexpr uint32_t hash_fnv1a(const char *str, std::size_t n)
 }
 
 //in global namespace
-constexpr uint32_t operator"" _hash(const char *str, std::size_t n)
+constexpr uint32_t operator""_hash(const char *str, std::size_t n)
 {
   return lib::hash_fnv1a(str, n);
 }
