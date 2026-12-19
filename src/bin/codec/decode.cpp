@@ -9,6 +9,7 @@
 #ifdef IRREMOTEESP8266_DEFINED_UNIT_TEST
 #undef UNIT_TEST
 #undef IRREMOTEESP8266_DEFINED_UNIT_TEST
+#undef F
 #endif
 
 #include "decode.h"
