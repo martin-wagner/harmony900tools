@@ -274,6 +274,12 @@ if(WIN32)
       ${mxeSourcePath}/qt6/plugins/imageformats/qsvg.dll
       DESTINATION plugins/imageformats
   )
+  install(FILES
+      ${mxeSourcePath}/qt6/plugins/tls/qcertonlybackend.dll
+      ${mxeSourcePath}/qt6/plugins/tls/qopensslbackend.dll
+      ${mxeSourcePath}/qt6/plugins/tls/qschannelbackend.dll
+      DESTINATION tls
+  )
 else()
   #setup install target. use with e.g make DESTDIR=./install install
   install(TARGETS ${programName}
