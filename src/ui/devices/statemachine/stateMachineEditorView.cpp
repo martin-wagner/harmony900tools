@@ -62,17 +62,20 @@ void StateMachineEditorView::onStateMachineSelectionChanged(int row)
   uint32_t devicePos;
 
   if (row < 0) {
+    detailPanel->setStateMachine(-1, -1);
     detailPanel->showEmptyState();
     return;
   }
 
   auto *device = ctx.config()->data().getDevice(deviceId, &devicePos);
   if (device == nullptr) {
+    detailPanel->setStateMachine(-1, -1);
     detailPanel->showEmptyState();
     return;
   }
   auto &statemachines = device->getStateMachines();
   if (row >= statemachines.size()) {
+    detailPanel->setStateMachine(-1, -1);
     detailPanel->showEmptyState();
     return;
   }
