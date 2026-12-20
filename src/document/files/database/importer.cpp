@@ -916,7 +916,8 @@ bool Database::readPowerFeature(const nlohmann::json &j,
       if (res != true) {
         return false;
       }
-      a.actionType.set(data::ActionType::SetAction);
+      a.actionType.set(data::ActionType::SetAction).setIncluded(
+          data::Used::YES);
       sm.discrete.states.push_back("Off");
       sm.discrete.enterStateAction.push_back(a);
 
@@ -924,7 +925,8 @@ bool Database::readPowerFeature(const nlohmann::json &j,
       if (res != true) {
         return false;
       }
-      a.actionType.set(data::ActionType::ChangeAction);
+      a.actionType.set(data::ActionType::ChangeAction).setIncluded(
+          data::Used::YES);
       sm.discrete.states.push_back("On");
       sm.discrete.enterStateAction.push_back(a);
       break;
@@ -936,11 +938,13 @@ bool Database::readPowerFeature(const nlohmann::json &j,
       if (res != true) {
         return false;
       }
-      a.actionType.set(data::ActionType::NextAction);
+      a.actionType.set(data::ActionType::NextAction).setIncluded(
+          data::Used::YES);
       sm.relative.nextStateAction = a;
       res = checkReadActionSequences("PowerOnResetActions", jpf, a);
       if (res == true) {
-        a.actionType.set(data::ActionType::ResetAction);
+        a.actionType.set(data::ActionType::ResetAction).setIncluded(
+            data::Used::YES);
         sm.relative.resetAction = a;
       }
       break;
@@ -1038,11 +1042,12 @@ bool Database::readStateMachine(const string &keyArray, const string &keyName,
     if (res == true) {
       //discrete action (has action assigned to input)
       sm.discrete.states.push_back(name);
-      a.actionType.set(discreteActionType);
+      a.actionType.set(discreteActionType).setIncluded(data::Used::YES);
       sm.discrete.enterStateAction.push_back(a);
     } else {
       //relative action (uses general actions)
-      a.actionType.set(data::ActionType::NextAction);
+      a.actionType.set(data::ActionType::NextAction).setIncluded(
+          data::Used::YES);
       sm.relative.states.push_back(name);
     }
   }
@@ -1066,27 +1071,30 @@ bool Database::readStateMachine(const string &keyArray, const string &keyName,
   //pull non-input related actions
   res = checkReadActionSequences("StartActions", j, a);
   if (res == true) {
-    a.actionType.set(data::ActionType::StartAction);
+    a.actionType.set(data::ActionType::StartAction).setIncluded(
+        data::Used::YES);
     sm.startAction = a;
   }
   res = checkReadActionSequences("FinishActions", j, a);
   if (res == true) {
-    a.actionType.set(data::ActionType::FinishAction);
+    a.actionType.set(data::ActionType::FinishAction).setIncluded(
+        data::Used::YES);
     sm.finishAction = a;
   }
   res = checkReadActionSequences("ResetActions", j, a);
   if (res == true) {
-    a.actionType.set(data::ActionType::ResetAction);
+    a.actionType.set(data::ActionType::ResetAction).setIncluded(
+        data::Used::YES);
     sm.relative.resetAction = a;
   }
   res = checkReadActionSequences("NextActions", j, a);
   if (res == true) {
-    a.actionType.set(data::ActionType::NextAction);
+    a.actionType.set(data::ActionType::NextAction).setIncluded(data::Used::YES);
     sm.relative.nextStateAction = a;
   }
   res = checkReadActionSequences("PreviousActions", j, a);
   if (res == true) {
-    a.actionType.set(data::ActionType::PrevAction);
+    a.actionType.set(data::ActionType::PrevAction).setIncluded(data::Used::YES);
     sm.relative.prevStateAction = a;
   }
   if (!sm.startAction.has_value() && !sm.finishAction.has_value()
@@ -1170,7 +1178,8 @@ bool Database::readActionSequence(const nlohmann::json &j,
       //  1 = force the state value without triggering actions (power-on resets).
       //  2 = set the state value and trigger its matching discrete actions
       //      (input chains like Input -> Screen -> IR command),
-      if (j.contains("DevActionType") && j.at("DevActionType").is_number_integer()) {
+      if (j.contains("DevActionType")
+          && j.at("DevActionType").is_number_integer()) {
         devActionType = j.at("DevActionType").get<int>();
       }
       if (devActionType == 2) {
