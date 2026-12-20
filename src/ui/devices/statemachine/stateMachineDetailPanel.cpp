@@ -139,6 +139,10 @@ void StateMachineDetailPanel::onEditingDelayFinished()
 void StateMachineDetailPanel::onRunWizardClicked()
 {
   if (!machineIsValid()) {
+    QMessageBox msgBox(QMessageBox::Warning, tr("Create Machine"),
+        tr("Create an empty state machine using the \"Add\" button, then "
+            "start wizard again"), QMessageBox::Ok);
+    msgBox.exec();
     return;
   }
   auto machine = getMachine();
