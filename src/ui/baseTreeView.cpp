@@ -51,6 +51,8 @@ void BaseTreeView::addRow()
 
 void BaseTreeView::removeRow()
 {
+  auto newRow = 0;
+
   if (model == nullptr) {
     return;
   }
@@ -60,9 +62,18 @@ void BaseTreeView::removeRow()
     return;
   }
   auto ret = model->removeRows(row, 1);
-  if (ret == true) {
-    auto newIndex = model->index(row - 1, column);
-    treeView->setCurrentIndex(newIndex);
+  if (ret == false) {
+    return;
+  }
+
+  if (row > 0) {
+    newRow = row - 1;
+  } else {
+    newRow = 0;
+  }
+
+  if (newRow < model->rowCount()) {
+    treeView->setCurrentIndex(model->index(newRow, column));
   }
 }
 
@@ -159,6 +170,7 @@ void BaseTreeView::onViewSelectionChanged(const QItemSelection &selected,
 void BaseTreeView::onModelRowCountChanged()
 {
   emit availabilityChanged();
+  emit selectionChanged(getCurrentRow());
 }
 
 void BaseTreeView::onSettingsChanged()
