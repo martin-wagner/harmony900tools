@@ -286,7 +286,9 @@ void DevicePickaxeWidget::onImportClicked()
     return;
   }
 
+  QGuiApplication::setOverrideCursor(Qt::WaitCursor);
   ok = catalogue->importDevice(source, *config, tryConvertProtocol);
+  QGuiApplication::restoreOverrideCursor();
   if (ok) {
     emit writeMsg(tr("imported %1 / %2").arg(manufacturerName, deviceName));
   } else {
