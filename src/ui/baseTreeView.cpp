@@ -30,22 +30,28 @@ BaseTreeView::~BaseTreeView() = default;
 
 void BaseTreeView::addRow()
 {
-  int row;
+  auto row = 0;
+  auto column = 0;
+  auto ret = false;
 
   if (model == nullptr) {
     return;
   }
+
   row = getCurrentRow();
-  const int column = getCurrentColumn();
+  column = getCurrentColumn();
+  if (column < 0) {
+    column = 0;
+  }
   if (row < 0) {
-    row = treeView->model()->rowCount();
+    row = model->rowCount();
   } else {
     row = row + 1;
   }
-  auto ret = model->insertRows(row, 1);
+
+  ret = model->insertRows(row, 1);
   if (ret == true) {
-    auto newIndex = model->index(row, column);
-    treeView->setCurrentIndex(newIndex);
+    treeView->setCurrentIndex(model->index(row, column));
   }
 }
 
