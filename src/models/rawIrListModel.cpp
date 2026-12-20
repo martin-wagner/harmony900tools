@@ -202,6 +202,7 @@ bool models::RawIrModel::addItem(int row)
   //auto assign names. try all hard buttons, then default to "new command"
   auto names =
       document::data::Enum<document::data::HardButtons>::toQStringList(); //this is logically sorted
+  names.push_front("PowerToggle"); //put this in front, virtually always needed.
   auto usedNames = toQStringList(
       device->getIrCommands().getAvailableCommands());
   for (const auto &name : names) {
